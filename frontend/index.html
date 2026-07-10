@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CIEverse - Premium AI Chatbot | IIIT Hyderabad</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- Marked.js (Markdown renderer) -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    
+    <!-- Highlight.js (Code Syntax Highlight) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+    
+    <!-- Leaflet.js (Interactive Maps) -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Blurred Background Image Container -->
+    <div class="bg-blur-container"></div>
+
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <button class="new-chat-btn" id="new-chat-btn">
+                    <i data-lucide="plus"></i>
+                    <span>New Chat</span>
+                </button>
+                <button class="toggle-sidebar-btn close-sidebar-desktop" id="toggle-sidebar-btn">
+                    <i data-lucide="sidebar"></i>
+                </button>
+            </div>
+
+            <!-- Chat History List -->
+            <div class="chat-history-container" id="chat-history-container">
+                <!-- Grouped Chats will be injected dynamically -->
+            </div>
+
+            <!-- Sidebar Footer Buttons -->
+            <div class="sidebar-footer">
+                <button class="sidebar-action-btn" id="clear-history-btn">
+                    <i data-lucide="trash-2"></i>
+                    <span>Clear Chat History</span>
+                </button>
+                <button class="sidebar-action-btn" id="settings-btn">
+                    <i data-lucide="settings"></i>
+                    <span>Settings</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="app-header">
+                <div class="header-left">
+                    <button class="menu-mobile-btn" id="menu-mobile-btn">
+                        <i data-lucide="menu"></i>
+                    </button>
+                    <button class="sidebar-reopen-btn" id="sidebar-reopen-btn" title="Open Sidebar">
+                        <i data-lucide="sidebar"></i>
+                    </button>
+                    <div class="brand-container">
+                        <h1 class="brand-title">CIEverse</h1>
+                        <span class="brand-tagline">Ask Anything About CIE, Get Instant Answers</span>
+                    </div>
+                </div>
+                
+                <div class="header-right">
+                    <div class="iiit-logo-container">
+                        <div class="iiit-text">
+                            <span class="iiit-name">IIIT Hyderabad</span>
+                            <span class="iiit-sub">CIE Hub</span>
+                        </div>
+                        <img src="iiit_cie_logo.png" alt="IIIT Hyderabad CIE Logo" class="iiit-logo-img">
+                    </div>
+                </div>
+            </header>
+
+            <!-- Chat / Interaction Area -->
+            <div class="chat-area" id="chat-area">
+                <!-- Welcome Screen -->
+                <div class="welcome-screen" id="welcome-screen">
+                    <div class="welcome-logo">
+                        <div class="logo-pulse-circle"></div>
+                        <i data-lucide="bot" class="welcome-icon"></i>
+                    </div>
+                    <h2>Welcome to CIEverse</h2>
+                    <p class="welcome-subtitle">Your intelligent companion for exploring innovation, incubation programs, and startup activities at IIIT Hyderabad.</p>
+                    
+                    <div class="suggested-questions-grid" id="suggested-questions-grid">
+                        <!-- Questions will be injected dynamically -->
+                    </div>
+                </div>
+
+                <!-- Active Chat Message Log -->
+                <div class="message-log" id="message-log">
+                    <!-- Message bubbles and cards will be injected dynamically -->
+                </div>
+            </div>
+
+            <!-- Input & Controller Interface -->
+            <footer class="input-panel">
+                <!-- Suggestions autocomplete list -->
+                <div class="autocomplete-dropdown" id="autocomplete-dropdown">
+                    <!-- Autocomplete items -->
+                </div>
+
+                <div class="search-box-wrapper">
+                    <button class="attach-btn" id="attach-btn" title="Attach file">
+                        <i data-lucide="paperclip"></i>
+                    </button>
+                    
+                    <div class="input-wrapper">
+                        <input type="text" id="chat-input" placeholder="Ask anything about CIE..." autocomplete="off">
+                    </div>
+
+                    <button class="voice-btn" id="voice-btn" title="Voice Search">
+                        <i data-lucide="mic" id="voice-icon"></i>
+                    </button>
+                    <button class="send-btn" id="send-btn" title="Send message">
+                        <i data-lucide="send"></i>
+                    </button>
+                </div>
+
+                <div class="recording-indicator" id="recording-indicator">
+                    <div class="voice-wave">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+                    <span class="recording-text">Listening... Speak now</span>
+                    <button class="stop-recording-btn" id="stop-recording-btn">Cancel</button>
+                </div>
+            </footer>
+        </main>
+    </div>
+
+    <!-- Hidden File Input for Attach -->
+    <input type="file" id="file-input" style="display: none;">
+
+    <!-- Settings Modal -->
+    <div class="modal-overlay" id="settings-modal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>CIEverse Settings</h3>
+                <button class="modal-close" id="close-settings-btn">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <span class="setting-label">Dark Theme</span>
+                        <span class="setting-desc">Switch between light and dark backgrounds</span>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="theme-toggle">
+                        <span class="slider round"></span>
+                    </label>
+                </div>
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <span class="setting-label">Text-to-Speech Response</span>
+                        <span class="setting-desc">Speak out the AI response automatically</span>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="tts-toggle">
+                        <span class="slider round"></span>
+                    </label>
+                </div>
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <span class="setting-label">Client System ID</span>
+                        <span class="setting-desc">Local Client UUID for Chat Sessions</span>
+                    </div>
+                    <code id="client-uuid">Loading...</code>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Script -->
+    <script src="app.js"></script>
+</body>
+</html>
