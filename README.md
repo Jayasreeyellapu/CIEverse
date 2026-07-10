@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # CIEverse Chatbot Project
 
 CIEverse is a premium AI chatbot designed for exploring incubation programs, startup activities, mentors, and events at the **Centre for Innovation & Entrepreneurship (CIE) at IIIT Hyderabad**. It features a modern, responsive HTML/JS/CSS frontend and a FastAPI backend powered by LangChain, HuggingFace embeddings (`all-MiniLM-L6-v2`), a local FAISS vector database, and local LLM processing via Ollama.
@@ -96,3 +97,7 @@ A comprehensive audit was performed using automated testing scripts, manual insp
 3. **Session Duplication Bug**: Every user query sent from the frontend triggers a `POST /chat-history` endpoint call, which creates a new session in-memory on the backend. The frontend never updates its session ID using the backend response, nor does it use `PUT /chat-history/{session_id}`. This leads to orphaned and duplicate sessions on the backend.
 4. **Local Memory Only**: Chat sessions are stored in an in-memory dictionary on the backend. Restaring the FastAPI process clears all synced backend chat histories (though the frontend retains local copies in `localStorage`).
 5. **Voice Assistant Repetition Bug**: The speech recognition handler originally lacked a check for `isFinal`, causing the browser to send multiple intermediate transcripts as separate chat queries. Additionally, starting speech recognition did not cancel the ongoing Text-to-Speech synthesis, causing the microphone to hear the bot's own voice and enter a loop. *(Now fixed in `app.js` by checking `isFinal` on onresult, stopping recognition immediately upon final result, and calling `window.speechSynthesis.cancel()` on toggle)*.
+=======
+# CIEverse
+AI Chatbot for IIIT Hyderabad CIE
+>>>>>>> 940d6154d42369c6b3f9d993895a2993ce8435a1
