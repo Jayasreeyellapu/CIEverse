@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CIEverse - Premium AI Chatbot | IIIT Hyderabad</title>
+    <title>CIEverse - Premium AI Chatbot & Entrepreneurship Portal | IIIT Hyderabad</title>
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -25,6 +25,7 @@
 
     <!-- Custom CSS -->
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="portal.css">
 </head>
 <body>
     <!-- Blurred Background Image Container -->
@@ -34,22 +35,31 @@
         <!-- Sidebar -->
         <aside class="sidebar" id="sidebar">
             <div class="sidebar-header">
-                <button class="new-chat-btn" id="new-chat-btn">
-                    <i data-lucide="plus"></i>
-                    <span>New Chat</span>
-                </button>
+                <div class="brand-container sidebar-brand">
+                    <h2 class="brand-title" style="font-size: 20px;">CIEverse</h2>
+                </div>
                 <button class="toggle-sidebar-btn close-sidebar-desktop" id="toggle-sidebar-btn">
                     <i data-lucide="sidebar"></i>
                 </button>
             </div>
 
-            <!-- Chat History List -->
-            <div class="chat-history-container" id="chat-history-container">
-                <!-- Grouped Chats will be injected dynamically -->
+            <!-- Chat History section (Only visible when active view is Chat) -->
+            <div class="chat-sidebar-section" id="chat-sidebar-section">
+                <button class="new-chat-btn" id="new-chat-btn" style="margin: 8px 12px; width: calc(100% - 24px);">
+                    <i data-lucide="plus"></i>
+                    <span>New Chat</span>
+                </button>
+                <div class="chat-history-container" id="chat-history-container">
+                    <!-- Grouped Chats will be injected dynamically -->
+                </div>
             </div>
 
             <!-- Sidebar Footer Buttons -->
             <div class="sidebar-footer">
+                <button class="sidebar-action-btn nav-item active" id="sidebar-chat-btn" style="display: none; justify-content: flex-start; gap: 12px; padding: 10px 14px; width: 100%; border: none; border-radius: var(--border-radius-sm); font-size: 14px; font-weight: 500; text-align: left; transition: var(--transition-smooth);" data-view="chat">
+                    <i data-lucide="bot"></i>
+                    <span>CIEverse</span>
+                </button>
                 <button class="sidebar-action-btn" id="clear-history-btn">
                     <i data-lucide="trash-2"></i>
                     <span>Clear Chat History</span>
@@ -72,86 +82,543 @@
                     <button class="sidebar-reopen-btn" id="sidebar-reopen-btn" title="Open Sidebar">
                         <i data-lucide="sidebar"></i>
                     </button>
-                    <div class="brand-container">
-                        <h1 class="brand-title">CIEverse</h1>
-                        <span class="brand-tagline">Ask Anything About CIE, Get Instant Answers</span>
+                    <div class="brand-logo-container">
+                        <img src="iiit_logo.png" alt="CIE Logo" class="header-logo-img">
+                        <div class="brand-container">
+                            <h1 class="brand-title" id="main-view-title">CIEverse</h1>
+                            <span class="brand-tagline" id="main-view-subtitle">Ask Anything About CIE, Get Instant Answers</span>
+                        </div>
                     </div>
                 </div>
                 
                 <div class="header-right">
+
                     <div class="iiit-logo-container">
                         <div class="iiit-text">
-                            <span class="iiit-name">IIIT Hyderabad</span>
-                            <span class="iiit-sub">CIE Hub</span>
+                            <span class="iiit-name">IIIT-H</span>
                         </div>
-                        <img src="iiit_cie_logo.png" alt="IIIT Hyderabad CIE Logo" class="iiit-logo-img">
+                        <img src="cie_logo.png" alt="IIIT-H Logo" class="iiit-logo-img">
                     </div>
                 </div>
             </header>
 
-            <!-- Chat / Interaction Area -->
-            <div class="chat-area" id="chat-area">
-                <!-- Welcome Screen -->
-                <div class="welcome-screen" id="welcome-screen">
-                    <div class="welcome-logo">
-                        <div class="logo-pulse-circle"></div>
-                        <i data-lucide="bot" class="welcome-icon"></i>
+            <!-- ========================================================== -->
+            <!-- 1. AI CHAT VIEW (Wrapped in dynamic container) -->
+            <!-- ========================================================== -->
+            <div class="view-container" id="chat-view-container">
+                <div class="chat-area" id="chat-area">
+                    <!-- Welcome Screen -->
+                    <div class="welcome-screen" id="welcome-screen">
+                        <div class="welcome-logo">
+                            <div class="logo-pulse-circle"></div>
+                            <i data-lucide="bot" class="welcome-icon"></i>
+                        </div>
+                        <h2>Welcome to CIEverse</h2>
+                        <p class="welcome-subtitle">Your intelligent companion for exploring innovation, incubation programs, and startup activities at IIIT Hyderabad.</p>
+                        
+                        <div class="suggested-questions-grid" id="suggested-questions-grid">
+                            <!-- Questions will be injected dynamically -->
+                        </div>
                     </div>
-                    <h2>Welcome to CIEverse</h2>
-                    <p class="welcome-subtitle">Your intelligent companion for exploring innovation, incubation programs, and startup activities at IIIT Hyderabad.</p>
-                    
-                    <div class="suggested-questions-grid" id="suggested-questions-grid">
-                        <!-- Questions will be injected dynamically -->
+
+                    <!-- Active Chat Message Log -->
+                    <div class="message-log" id="message-log">
+                        <!-- Message bubbles and cards will be injected dynamically -->
                     </div>
                 </div>
 
-                <!-- Active Chat Message Log -->
-                <div class="message-log" id="message-log">
-                    <!-- Message bubbles and cards will be injected dynamically -->
+                <!-- Input & Controller Interface -->
+                <footer class="input-panel">
+                    <!-- Suggestions autocomplete list -->
+                    <div class="autocomplete-dropdown" id="autocomplete-dropdown">
+                        <!-- Autocomplete items -->
+                    </div>
+
+                    <div class="search-box-wrapper">
+                        <button class="attach-btn" id="attach-btn" title="Attach file">
+                            <i data-lucide="paperclip"></i>
+                        </button>
+                        
+                        <div class="input-wrapper">
+                            <input type="text" id="chat-input" placeholder="Ask anything about CIE..." autocomplete="off">
+                        </div>
+
+                        <button class="voice-btn" id="voice-btn" title="Voice Search">
+                            <i data-lucide="mic" id="voice-icon"></i>
+                        </button>
+                        <button class="send-btn" id="send-btn" title="Send message">
+                            <i data-lucide="send"></i>
+                        </button>
+                    </div>
+
+                    <div class="recording-indicator" id="recording-indicator">
+                        <div class="voice-wave">
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                        </div>
+                        <span class="recording-text">Listening... Speak now</span>
+                        <button class="stop-recording-btn" id="stop-recording-btn">Cancel</button>
+                    </div>
+                </footer>
+            </div>
+
+            <!-- ========================================================== -->
+            <!-- 2. STUDENT DASHBOARD PANEL -->
+            <!-- ========================================================== -->
+            <div class="portal-panel" id="dashboard-panel" style="display: none;">
+                <div class="dashboard-grid">
+                    <div class="dashboard-main">
+                        <!-- Daily Startup Spotlight -->
+                        <div class="dash-card spotlight-banner-card">
+                            <div class="spotlight-content" id="dashboard-spotlight-content">
+                                <!-- Loaded dynamically -->
+                                <p>Loading daily startup spotlight...</p>
+                            </div>
+                        </div>
+
+                        <!-- Bookmarked Startups -->
+                        <div class="dash-card">
+                            <div class="dash-card-header">
+                                <h3><i data-lucide="bookmark" style="color:var(--iiit-red);"></i> Bookmarked Startups</h3>
+                            </div>
+                            <div class="dashboard-list" id="dash-bookmarks-list">
+                                <p style="color: var(--text-muted); font-size: 14px;">No bookmarked startups yet.</p>
+                            </div>
+                        </div>
+
+                        <!-- Saved Downloads -->
+                        <div class="dash-card">
+                            <div class="dash-card-header">
+                                <h3><i data-lucide="download" style="color:var(--iiit-blue);"></i> Downloaded Resources</h3>
+                            </div>
+                            <div class="dashboard-list" id="dash-downloads-list">
+                                <p style="color: var(--text-muted); font-size: 14px;">No downloaded resources yet.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-side">
+                        <!-- Registered Events -->
+                        <div class="dash-card">
+                            <div class="dash-card-header">
+                                <h3><i data-lucide="calendar-check" style="color: #4CAF50;"></i> Registered Events</h3>
+                            </div>
+                            <div class="grid-cards" id="dash-registrations-list">
+                                <p style="color: var(--text-muted); font-size: 14px;">No registered events.</p>
+                            </div>
+                        </div>
+
+                        <!-- Recommended Programs -->
+                        <div class="dash-card">
+                            <div class="dash-card-header">
+                                <h3><i data-lucide="sparkles" style="color: #FFC107;"></i> Recommended Programs</h3>
+                            </div>
+                            <div class="grid-cards" id="dash-programs-list">
+                                <!-- Loaded dynamically based on user interests -->
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
 
-            <!-- Input & Controller Interface -->
-            <footer class="input-panel">
-                <!-- Suggestions autocomplete list -->
-                <div class="autocomplete-dropdown" id="autocomplete-dropdown">
-                    <!-- Autocomplete items -->
+            <!-- ========================================================== -->
+            <!-- 3. STARTUP EXPLORER PANEL -->
+            <!-- ========================================================== -->
+            <div class="portal-panel" id="explorer-panel" style="display: none;">
+                <div class="explorer-search-bar">
+                    <div class="search-input-wrapper">
+                        <i data-lucide="search"></i>
+                        <input type="text" id="explorer-search-input" placeholder="Search startups by name, domain, keywords...">
+                    </div>
+                </div>
+                <div class="explorer-filters">
+                    <select class="filter-select" id="filter-domain">
+                        <option value="">All Domains</option>
+                        <option value="AI / Conversational Commerce">Conversational AI</option>
+                        <option value="Deep Tech / AI / Robotics">Robotics & DeepTech</option>
+                        <option value="MedTech / AI Oral Diagnostics">Healthcare & MedTech</option>
+                        <option value="Sustainability / FemTech">Sustainability</option>
+                        <option value="Space Tech / Deep Tech">Space Tech</option>
+                    </select>
+                    <select class="filter-select" id="filter-funding">
+                        <option value="">All Funding Stages</option>
+                        <option value="Pre-Seed">Pre-Seed</option>
+                        <option value="Seed">Seed</option>
+                        <option value="Seed / Grant">Grant / Social Seed</option>
+                        <option value="Pre-Series A">Pre-Series A</option>
+                        <option value="Series A">Series A</option>
+                    </select>
+                    <select class="filter-select" id="filter-program">
+                        <option value="">All Programs</option>
+                        <!-- Loaded dynamically -->
+                    </select>
+                    <select class="filter-select" id="sort-startups">
+                        <option value="name">Sort by Name (A-Z)</option>
+                        <option value="year">Sort by Founding Year</option>
+                    </select>
+                </div>
+                <div class="startup-grid-layout" id="startup-explorer-grid">
+                    <!-- Cards injected dynamically -->
+                </div>
+            </div>
+
+            <!-- ========================================================== -->
+            <!-- 4. PROGRAMS BOARD PANEL -->
+            <!-- ========================================================== -->
+            <div class="portal-panel" id="programs-panel" style="display: none;">
+                <div class="program-grid-layout" id="programs-board-grid">
+                    <!-- Dynamic Program Cards -->
+                </div>
+            </div>
+
+            <!-- ========================================================== -->
+            <!-- 5. EVENTS BOARD PANEL -->
+            <!-- ========================================================== -->
+            <div class="portal-panel" id="events-panel" style="display: none;">
+                <div class="events-board-tabs" style="margin-bottom: 20px; border-bottom: 1px solid var(--border-color); padding-bottom: 8px; display: flex; gap: 12px;">
+                    <button class="admin-tab-btn active" id="btn-events-upcoming">Upcoming Events</button>
+                    <button class="admin-tab-btn" id="btn-events-past">Past Events & Highlights</button>
+                </div>
+                <div class="events-list-wrapper" id="events-board-list">
+                    <!-- Injected dynamically -->
+                </div>
+            </div>
+
+            <!-- ========================================================== -->
+            <!-- 6. RESOURCES HUB PANEL -->
+            <!-- ========================================================== -->
+            <div class="portal-panel" id="resources-panel" style="display: none;">
+                <div class="explorer-search-bar" style="margin-bottom: 24px;">
+                    <div class="search-input-wrapper">
+                        <i data-lucide="search"></i>
+                        <input type="text" id="resource-search-input" placeholder="Search directories, pitch decks, canvases, guides...">
+                    </div>
+                </div>
+                <div class="resources-grid" id="resources-hub-grid">
+                    <!-- Injected dynamically -->
+                </div>
+            </div>
+
+            <!-- ========================================================== -->
+            <!-- 7. YOUTUBE VIDEO PLAYLIST PANEL -->
+            <!-- ========================================================== -->
+            <div class="portal-panel" id="videos-panel" style="display: none;">
+                <div class="youtube-grid" id="videos-hub-grid">
+                    <!-- Injected dynamically -->
+                </div>
+            </div>
+
+            <!-- ========================================================== -->
+            <!-- 8. MENTORS BENCH PANEL -->
+            <!-- ========================================================== -->
+            <div class="portal-panel" id="mentors-panel" style="display: none;">
+                <div style="background: linear-gradient(135deg, rgba(var(--iiit-blue-rgb),0.02), rgba(var(--iiit-accent-rgb),0.02)); border:1px solid var(--border-color); padding: 16px; border-radius: var(--border-radius-lg); margin-bottom: 24px;">
+                    <h3 style="font-size: 16px; display:flex; align-items:center; gap:8px;"><i data-lucide="info" style="color:var(--iiit-blue)"></i> Weekly Mentor Rotation</h3>
+                    <p style="font-size: 13px; color:var(--text-secondary); margin-top:4px;">CIE rotates our featured resident mentors weekly to showcase diverse domain experts. Click on LinkedIn to connect or schedule a meeting.</p>
+                </div>
+                <div class="startup-grid-layout" id="mentors-board-grid">
+                    <!-- Injected dynamically -->
+                </div>
+            </div>
+
+            <!-- ========================================================== -->
+            <!-- 9. ADMIN PANEL VIEW (Login / CRUD Tabs) -->
+            <!-- ========================================================== -->
+            <div class="portal-panel" id="admin-panel" style="display: none;">
+                <!-- Admin Login Section -->
+                <div class="admin-login-wrapper" id="admin-login-wrapper" style="max-width: 400px; margin: 40px auto; width: 100%;">
+                    <div class="dash-card">
+                        <div class="dash-card-header" style="position: relative; text-align: center; justify-content: center; display: flex; align-items: center;">
+                            <h3 style="width:100%; justify-content:center; margin: 0; display: flex; align-items: center; gap: 8px;"><i data-lucide="lock" style="color:var(--iiit-red)"></i> Admin Authentication</h3>
+                            <button type="button" class="modal-close" id="admin-login-close-x" style="position: absolute; right: 0; top: 50%; transform: translateY(-50%); background: transparent; border: none; cursor: pointer; color: var(--text-secondary);" title="Go back to chat">
+                                <i data-lucide="x" style="width: 18px; height: 18px;"></i>
+                            </button>
+                        </div>
+                        <form id="admin-login-form" style="margin-top: 16px;">
+                            <div class="form-group">
+                                <label for="admin-username">Username</label>
+                                <input type="text" id="admin-username" required placeholder="Enter admin username">
+                            </div>
+                            <div class="form-group">
+                                <label for="admin-password">Password</label>
+                                <input type="password" id="admin-password" required placeholder="Enter password">
+                            </div>
+                            <button type="submit" class="btn-primary" style="width: 100%; margin-top: 8px;">Authenticate</button>
+                            <button type="button" id="admin-login-close-btn" style="width: 100%; margin-top: 8px; padding: 8px 16px; border: 1px solid var(--border-color); background: transparent; color: var(--text-primary); border-radius: var(--border-radius-md); font-weight: 600; font-size: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; transition: var(--transition-smooth);" onmouseover="this.style.background='var(--bg-tertiary)'" onmouseout="this.style.background='transparent'">
+                                <i data-lucide="arrow-left" style="width: 16px; height: 16px;"></i>
+                                <span>Back to Chat</span>
+                            </button>
+                        </form>
+                    </div>
                 </div>
 
-                <div class="search-box-wrapper">
-                    <button class="attach-btn" id="attach-btn" title="Attach file">
-                        <i data-lucide="paperclip"></i>
-                    </button>
-                    
-                    <div class="input-wrapper">
-                        <input type="text" id="chat-input" placeholder="Ask anything about CIE..." autocomplete="off">
+                <!-- Admin Management Dashboard (shown when authorized) -->
+                <div class="admin-dashboard-wrapper" id="admin-dashboard-wrapper" style="display: none;">
+                    <div class="admin-tabs">
+                        <button class="admin-tab-btn active" data-tab="admin-stats">Dashboard</button>
+                        <button class="admin-tab-btn" data-tab="admin-startups">Startups</button>
+                        <button class="admin-tab-btn" data-tab="admin-events">Events</button>
+                        <button class="admin-tab-btn" data-tab="admin-programs">Programs</button>
+                        <button class="admin-tab-btn" data-tab="admin-resources">Resources</button>
+                        <button class="admin-tab-btn" data-tab="admin-videos">YouTube</button>
+                        <button class="admin-tab-btn" data-tab="admin-mentors">Mentors</button>
+                        <button type="button" id="admin-panel-logout-btn" style="margin-left: auto; padding: 6px 12px; border: 1px solid var(--iiit-red); color: var(--iiit-red); background: transparent; border-radius: var(--border-radius-sm); font-size: 13px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: var(--transition-smooth);" onmouseover="this.style.background='var(--iiit-red)'; this.style.color='white';" onmouseout="this.style.background='transparent'; this.style.color='var(--iiit-red)';">
+                            <i data-lucide="log-out" style="width: 14px; height: 14px;"></i>
+                            <span>Sign Out</span>
+                        </button>
                     </div>
 
-                    <button class="voice-btn" id="voice-btn" title="Voice Search">
-                        <i data-lucide="mic" id="voice-icon"></i>
-                    </button>
-                    <button class="send-btn" id="send-btn" title="Send message">
-                        <i data-lucide="send"></i>
-                    </button>
-                </div>
-
-                <div class="recording-indicator" id="recording-indicator">
-                    <div class="voice-wave">
-                        <span></span>
-                        <span></span>
-                        <span></span>
-                        <span></span>
-                        <span></span>
+                    <!-- TAB content: STATS -->
+                    <div class="admin-tab-content" id="admin-tab-stats">
+                        <div class="startup-grid-layout" style="margin-bottom: 24px;">
+                            <div class="dash-card" style="text-align:center;">
+                                <h4 style="color:var(--text-muted); font-size:13px; font-weight:600;">TOTAL STARTUPS</h4>
+                                <p style="font-size:36px; font-weight:800; color:var(--iiit-blue); margin-top:8px;" id="stat-total-startups">0</p>
+                            </div>
+                            <div class="dash-card" style="text-align:center;">
+                                <h4 style="color:var(--text-muted); font-size:13px; font-weight:600;">ACTIVE EVENTS</h4>
+                                <p style="font-size:36px; font-weight:800; color:#4CAF50; margin-top:8px;" id="stat-total-events">0</p>
+                            </div>
+                            <div class="dash-card" style="text-align:center;">
+                                <h4 style="color:var(--text-muted); font-size:13px; font-weight:600;">STUDENT REGISTRATIONS</h4>
+                                <p style="font-size:36px; font-weight:800; color:#FFC107; margin-top:8px;" id="stat-total-registrations">0</p>
+                            </div>
+                            <div class="dash-card" style="text-align:center;">
+                                <h4 style="color:var(--text-muted); font-size:13px; font-weight:600;">FILE DOWNLOADS</h4>
+                                <p style="font-size:36px; font-weight:800; color:var(--iiit-red); margin-top:8px;" id="stat-total-downloads">0</p>
+                            </div>
+                        </div>
                     </div>
-                    <span class="recording-text">Listening... Speak now</span>
-                    <button class="stop-recording-btn" id="stop-recording-btn">Cancel</button>
+
+                    <!-- TAB content: STARTUPS CRUD -->
+                    <div class="admin-tab-content" id="admin-tab-startups" style="display:none;">
+                        <div class="panel-header" style="border:none; padding:0; margin-bottom:16px;">
+                            <h3>Manage Startups</h3>
+                            <button class="btn-primary" id="btn-add-startup"><i data-lucide="plus" style="display:inline; width:14px; margin-right:4px;"></i> Add Startup</button>
+                        </div>
+                        <div class="admin-table-container">
+                            <table class="admin-table" id="admin-startups-table">
+                                <thead>
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Founder</th>
+                                        <th>Domain</th>
+                                        <th>Funding Stage</th>
+                                        <th>Investment</th>
+                                        <th>Program</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- TAB content: EVENTS CRUD -->
+                    <div class="admin-tab-content" id="admin-tab-events" style="display:none;">
+                        <div class="panel-header" style="border:none; padding:0; margin-bottom:16px;">
+                            <h3>Manage Events</h3>
+                            <button class="btn-primary" id="btn-add-event"><i data-lucide="plus" style="display:inline; width:14px; margin-right:4px;"></i> Create Event</button>
+                        </div>
+                        <div class="admin-table-container">
+                            <table class="admin-table" id="admin-events-table">
+                                <thead>
+                                    <tr>
+                                        <th>Title</th>
+                                        <th>Venue</th>
+                                        <th>Date</th>
+                                        <th>Status</th>
+                                        <th>Registrations</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- OTHER TABS (loaded dynamically) -->
+                    <div class="admin-tab-content" id="admin-tab-programs" style="display:none;">
+                        <div class="panel-header" style="border:none; padding:0; margin-bottom:16px;">
+                            <h3>Incubation Programs</h3>
+                            <button class="btn-primary" id="btn-add-program"><i data-lucide="plus" style="display:inline; width:14px; margin-right:4px;"></i> Add Program</button>
+                        </div>
+                        <div class="admin-table-container">
+                            <table class="admin-table" id="admin-programs-table">
+                                <thead>
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Description</th>
+                                        <th>Featured</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="admin-tab-content" id="admin-tab-resources" style="display:none;">
+                        <div class="panel-header" style="border:none; padding:0; margin-bottom:16px;">
+                            <h3>Resource Center Downloads</h3>
+                            <button class="btn-primary" id="btn-add-resource"><i data-lucide="plus" style="display:inline; width:14px; margin-right:4px;"></i> Add Resource</button>
+                        </div>
+                        <div class="admin-table-container">
+                            <table class="admin-table" id="admin-resources-table">
+                                <thead>
+                                    <tr>
+                                        <th>Title</th>
+                                        <th>Category</th>
+                                        <th>Downloads</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="admin-tab-content" id="admin-tab-videos" style="display:none;">
+                        <div class="panel-header" style="border:none; padding:0; margin-bottom:16px;">
+                            <h3>Official YouTube Library</h3>
+                            <button class="btn-primary" id="btn-add-video"><i data-lucide="plus" style="display:inline; width:14px; margin-right:4px;"></i> Add Video</button>
+                        </div>
+                        <div class="admin-table-container">
+                            <table class="admin-table" id="admin-videos-table">
+                                <thead>
+                                    <tr>
+                                        <th>Title</th>
+                                        <th>Speaker</th>
+                                        <th>Category</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="admin-tab-content" id="admin-tab-mentors" style="display:none;">
+                        <div class="panel-header" style="border:none; padding:0; margin-bottom:16px;">
+                            <h3>Resident Mentors Bench</h3>
+                            <button class="btn-primary" id="btn-add-mentor"><i data-lucide="plus" style="display:inline; width:14px; margin-right:4px;"></i> Add Mentor</button>
+                        </div>
+                        <div class="admin-table-container">
+                            <table class="admin-table" id="admin-mentors-table">
+                                <thead>
+                                    <tr>
+                                        <th>Photo</th>
+                                        <th>Name</th>
+                                        <th>Designation</th>
+                                        <th>Experience</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+
                 </div>
-            </footer>
+            </div>
+
         </main>
     </div>
 
     <!-- Hidden File Input for Attach -->
     <input type="file" id="file-input" style="display: none;">
+
+    <!-- ========================================================== -->
+    <!-- MODAL WINDOW OVERLAYS -->
+    <!-- ========================================================== -->
+
+
+
+    <!-- Event Registration Modal -->
+    <div class="modal-overlay" id="event-reg-modal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>Event Registration</h3>
+                <button class="modal-close" onclick="closeModal('event-reg-modal')">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            <form id="event-reg-form">
+                <div class="modal-body">
+                    <input type="hidden" id="reg-event-id">
+                    <div class="form-group">
+                        <label for="reg-name">Full Name</label>
+                        <input type="text" id="reg-name" required placeholder="Enter your name">
+                    </div>
+                    <div class="form-group">
+                        <label for="reg-email">Email Address</label>
+                        <input type="email" id="reg-email" required placeholder="Enter your email address">
+                    </div>
+                    <div class="form-group">
+                        <label for="reg-phone">Phone Number</label>
+                        <input type="tel" id="reg-phone" required placeholder="Enter your phone number">
+                    </div>
+                    <div class="form-group">
+                        <label for="reg-dept">Academic Department</label>
+                        <input type="text" id="reg-dept" placeholder="e.g. Computer Science, Bioinformatics">
+                    </div>
+                    <div class="form-group">
+                        <label for="reg-year">Year of Study</label>
+                        <select id="reg-year">
+                            <option value="1st Year">1st Year</option>
+                            <option value="2nd Year">2nd Year</option>
+                            <option value="3rd Year">3rd Year</option>
+                            <option value="4th Year">4th Year</option>
+                            <option value="PG / PhD">PG / PhD</option>
+                            <option value="Alumnus / Other">Alumnus / Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="reg-interest">Statement of Interest</label>
+                        <textarea id="reg-interest" rows="3" placeholder="Tell us why you want to attend this session..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="sidebar-action-btn" style="border:1px solid var(--border-color);" onclick="closeModal('event-reg-modal')">Cancel</button>
+                    <button type="submit" class="btn-primary">Register Now</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Startup Profile Details Modal -->
+    <div class="modal-overlay" id="startup-modal">
+        <div class="modal-card" style="max-width: 700px;">
+            <div class="modal-header">
+                <h3>Startup Profile</h3>
+                <button class="modal-close" onclick="closeModal('startup-modal')">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            <div class="modal-body" id="startup-modal-body">
+                <!-- Loaded dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Program Details / FAQs Modal -->
+    <div class="modal-overlay" id="program-modal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="program-modal-title">Program Details</h3>
+                <button class="modal-close" onclick="closeModal('program-modal')">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            <div class="modal-body" id="program-modal-body">
+                <!-- Loaded dynamically -->
+            </div>
+        </div>
+    </div>
 
     <!-- Settings Modal -->
     <div class="modal-overlay" id="settings-modal">
@@ -190,11 +657,99 @@
                     </div>
                     <code id="client-uuid">Loading...</code>
                 </div>
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <span class="setting-label">Admin Access</span>
+                        <span class="setting-desc">Configure or manage portal entities</span>
+                    </div>
+                    <div style="display: flex; gap: 8px;">
+                        <button class="btn-primary" id="settings-admin-btn" style="font-size: 13px; padding: 6px 14px; display: flex; align-items: center; gap: 6px; border-radius: var(--border-radius-sm); border: none; font-weight: 500;">
+                            <i data-lucide="shield-check" style="width:16px; height:16px;"></i>
+                            <span>Admin Login</span>
+                        </button>
+                        <button class="sidebar-action-btn" id="settings-admin-logout" style="display: none; font-size: 13px; padding: 6px 14px; border: 1px solid var(--iiit-red); color: var(--iiit-red); background: none; border-radius: var(--border-radius-sm); font-weight: 500; align-items: center; gap: 6px; cursor: pointer;">
+                            <i data-lucide="log-out" style="width:16px; height:16px;"></i>
+                            <span>Logout</span>
+                        </button>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
 
+    <!-- General Event Registrations List Modal for Admin -->
+    <div class="modal-overlay" id="admin-registrations-modal">
+        <div class="modal-card" style="max-width: 800px;">
+            <div class="modal-header">
+                <h3 id="admin-reg-title">Event Registrations</h3>
+                <button class="modal-close" onclick="closeModal('admin-registrations-modal')">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div style="margin-bottom:16px; display:flex; justify-content:space-between; align-items:center;">
+                    <div class="search-input-wrapper" style="max-width:300px; margin-bottom:0;">
+                        <i data-lucide="search"></i>
+                        <input type="text" id="admin-reg-search" placeholder="Search registrants...">
+                    </div>
+                    <a href="#" class="btn-primary" id="btn-export-csv" style="text-decoration:none; display:inline-flex; align-items:center; gap:6px;">
+                        <i data-lucide="download-cloud"></i>
+                        <span>Export CSV</span>
+                    </a>
+                </div>
+                <div class="admin-table-container">
+                    <table class="admin-table" id="admin-registrations-table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>Dept/Year</th>
+                                <th>Statement of Interest</th>
+                                <th>Timestamp</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Form Modals (Dynamic Startup spotlight, create/edit overlays) -->
+    <div class="modal-overlay" id="admin-form-modal">
+        <div class="modal-card" style="max-width: 500px;">
+            <div class="modal-header">
+                <h3 id="admin-form-title">Management Form</h3>
+                <button class="modal-close" onclick="closeModal('admin-form-modal')">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            <form id="admin-crud-form">
+                <div class="modal-body" id="admin-form-body">
+                    <!-- Injected dynamically based on item being edited/created -->
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="sidebar-action-btn" style="border:1px solid var(--border-color);" onclick="closeModal('admin-form-modal')">Cancel</button>
+                    <button type="submit" class="btn-primary">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notifications Container -->
+    <div class="toast-container" id="toast-container"></div>
+
     <!-- Custom Script -->
     <script src="app.js"></script>
+    <script>
+        // Inline Modal Helpers
+        function showModal(id) {
+            document.getElementById(id).style.display = 'flex';
+        }
+        function closeModal(id) {
+            document.getElementById(id).style.display = 'none';
+        }
+    </script>
 </body>
 </html>

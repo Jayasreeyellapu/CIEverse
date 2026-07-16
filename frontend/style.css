@@ -363,6 +363,19 @@ input {
     font-weight: 500;
 }
 
+.brand-logo-container {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.header-logo-img {
+    height: 40px;
+    width: auto;
+    object-fit: contain;
+    display: block;
+}
+
 .header-right {
     display: flex;
     align-items: center;
