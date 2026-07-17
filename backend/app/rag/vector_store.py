@@ -26,4 +26,4 @@ def create_vector_store():
 
     vector_db.save_local("vectorstore")
 
-    print("Done ✅")
+    print("Done")
