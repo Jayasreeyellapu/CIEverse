@@ -1,2 +1,11 @@
+from langchain_text_splitters import RecursiveCharacterTextSplitter
+
+
 def split_documents(documents):
-    return documents
+    splitter = RecursiveCharacterTextSplitter(
+        chunk_size=1500,
+        chunk_overlap=200,
+        separators=["\n\n", "\n", ". ", "; ", ", ", " ", ""],
+    )
+    chunks = splitter.split_documents(documents)
+    return [chunk for chunk in chunks if chunk.page_content.strip()]
