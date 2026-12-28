@@ -1,9 +1,7 @@
 /// CIEverse Chatbot & Entrepreneurship Portal Client Logic
 document.addEventListener('DOMContentLoaded', () => {
     // API Configuration
-    const API_BASE = window.location.port === '8000'
-        ? window.location.origin
-        : 'http://127.0.0.1:8000';
+    const API_BASE = window.location.origin;
     
     // Application State
     let currentSessionId = null;
