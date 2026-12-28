@@ -10,6 +10,10 @@ document.addEventListener('DOMContentLoaded', () => {
     let chatHistory = [];
     let isRecording = false;
     let recognition = null;
+    let voiceTranscript = '';
+    let voicePreviousInput = '';
+    let cancelVoiceCapture = false;
+    let submitTranscriptOnStop = false;
     let ttsEnabled = false;
     let activeView = 'chat';
     let currentEventFilter = 'upcoming';
@@ -39,6 +43,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const autocompleteDropdown = document.getElementById('autocomplete-dropdown');
     const recordingIndicator = document.getElementById('recording-indicator');
     const stopRecordingBtn = document.getElementById('stop-recording-btn');
+    const cancelRecordingBtn = document.getElementById('cancel-recording-btn');
     
     const settingsModal = document.getElementById('settings-modal');
     const closeSettingsBtn = document.getElementById('close-settings-btn');
@@ -2542,32 +2547,70 @@ document.addEventListener('DOMContentLoaded', () => {
 
         try {
             recognition = new SpeechRecognition();
-            recognition.continuous = false;
-            recognition.interimResults = false;
-            recognition.lang = 'en-US';
+            recognition.continuous = true;
+            recognition.interimResults = true;
+            recognition.lang = 'en-IN';
 
             recognition.onstart = () => {
                 isRecording = true;
+                cancelVoiceCapture = false;
+                submitTranscriptOnStop = false;
+                voiceTranscript = '';
+                voicePreviousInput = chatInput.value;
+                chatInput.value = '';
                 voiceIcon.style.color = 'var(--iiit-red)';
+                voiceBtn.title = 'Stop voice capture';
                 recordingIndicator.style.display = 'flex';
                 chatInput.disabled = true;
+                document.getElementById('recording-text').textContent =
+                    'Listening... Speak your full question, then choose Use transcript.';
             };
 
             recognition.onend = () => {
                 isRecording = false;
                 voiceIcon.style.color = 'var(--text-secondary)';
+                voiceBtn.title = 'Voice Search';
                 recordingIndicator.style.display = 'none';
                 chatInput.disabled = false;
+                if (cancelVoiceCapture) {
+                    chatInput.value = voicePreviousInput;
+                    cancelVoiceCapture = false;
+                    submitTranscriptOnStop = false;
+                    return;
+                }
+                chatInput.value = chatInput.value.trim();
                 chatInput.focus();
+                if (submitTranscriptOnStop) {
+                    submitTranscriptOnStop = false;
+                    submitInput();
+                }
             };
 
             recognition.onresult = (event) => {
-                const transcript = event.results[0][0].transcript;
-                if (transcript.trim()) {
-                    chatInput.value = transcript;
-                    try { recognition.stop(); } catch(e) {}
-                    submitInput();
+                let interimTranscript = '';
+                for (let index = event.resultIndex; index < event.results.length; index += 1) {
+                    const result = event.results[index];
+                    const transcript = result[0].transcript.trim();
+                    if (!transcript) continue;
+
+                    if (result.isFinal) {
+                        voiceTranscript = `${voiceTranscript} ${transcript}`.trim();
+                    } else {
+                        interimTranscript = `${interimTranscript} ${transcript}`.trim();
+                    }
                 }
+                chatInput.value = `${voiceTranscript} ${interimTranscript}`.trim();
+            };
+
+            recognition.onerror = (event) => {
+                console.error('Speech recognition error:', event.error);
+                cancelVoiceCapture = true;
+                const message = event.error === 'not-allowed' || event.error === 'service-not-allowed'
+                    ? 'Allow microphone access in your browser to use voice input.'
+                    : event.error === 'no-speech'
+                        ? 'No speech was detected. Try again and speak clearly.'
+                        : 'Voice input stopped unexpectedly. Please try again.';
+                showToast(message);
             };
         } catch (e) {
             console.error('Error creating SpeechRecognition instance:', e);
@@ -2580,18 +2623,40 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
         if (isRecording) {
-            try { recognition.stop(); } catch (e) {}
+            stopVoiceCapture();
         } else {
             if ('speechSynthesis' in window) {
                 window.speechSynthesis.cancel();
             }
-            try { recognition.start(); } catch (e) {}
+            try {
+                recognition.start();
+            } catch (e) {
+                console.error('Could not start speech recognition:', e);
+                showToast('Could not start voice input. Check microphone permissions and try again.');
+            }
+        }
+    }
+
+    function stopVoiceCapture() {
+        if (!recognition || !isRecording) return;
+        try {
+            recognition.stop();
+        } catch (e) {
+            console.error('Could not stop speech recognition:', e);
+            showToast('Could not finish voice input. Please try again.');
         }
     }
 
     function cancelVoiceRecording() {
-        if (!recognition) return;
-        try { recognition.abort(); } catch (e) {}
+        if (!recognition || !isRecording) return;
+        cancelVoiceCapture = true;
+        try {
+            recognition.abort();
+        } catch (e) {
+            cancelVoiceCapture = false;
+            console.error('Could not cancel speech recognition:', e);
+            showToast('Could not cancel voice input. Please try again.');
+        }
     }
 
     // ==========================================================================
@@ -2687,7 +2752,8 @@ document.addEventListener('DOMContentLoaded', () => {
         });
         
         voiceBtn.addEventListener('click', toggleVoiceRecording);
-        stopRecordingBtn.addEventListener('click', cancelVoiceRecording);
+        stopRecordingBtn.addEventListener('click', stopVoiceCapture);
+        cancelRecordingBtn.addEventListener('click', cancelVoiceRecording);
     }
 
     function renderSuggestedQuestions() {
@@ -2746,6 +2812,11 @@ document.addEventListener('DOMContentLoaded', () => {
     function submitInput() {
         const text = chatInput.value.trim();
         if (!text) return;
+        if (isRecording) {
+            submitTranscriptOnStop = true;
+            stopVoiceCapture();
+            return;
+        }
         sendUserQuery(text);
     }
 
@@ -2786,7 +2857,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 renderAILiveRecommendations(data.recommendations);
             }
             
-            updateSessionState(query, data.response, timestamp, data.navigation, data.related_questions, data.recommendations);
+            await updateSessionState(query, data.response, timestamp, data.navigation, data.related_questions, data.recommendations);
             
             if (data.navigation) renderNavigationCard(data.navigation, true);
             if (data.related_questions && data.related_questions.length > 0) {
@@ -2847,7 +2918,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // Sync session to database
-    function updateSessionState(userQuery, aiResponse, timestamp, navigation, relatedQuestions, recommendations) {
+    async function updateSessionState(userQuery, aiResponse, timestamp, navigation, relatedQuestions, recommendations) {
         const nowIso = new Date().toISOString();
         if (!currentSessionId) {
             currentSessionId = 'session-' + Math.random().toString(36).substring(2, 11);
@@ -2879,16 +2950,45 @@ document.addEventListener('DOMContentLoaded', () => {
         localStorage.setItem('cieverse_chat_history', JSON.stringify(chatHistory));
         renderHistorySidebar();
         
-        // Sync history to SQLite backend
-        const sessionToSync = chatHistory[0];
-        fetch(`${API_BASE}/chat-history`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                title: sessionToSync.title,
-                messages: sessionToSync.messages
-            })
-        }).catch(err => console.log('Sync err:', err));
+        // Sync once with POST, then update the same SQLite session with PUT.
+        const sessionToSync = chatHistory.find(s => s.id === currentSessionId);
+        if (!sessionToSync) return;
+
+        const payload = {
+            title: sessionToSync.title,
+            messages: sessionToSync.messages
+        };
+
+        try {
+            if (sessionToSync.backendSynced) {
+                await fetch(`${API_BASE}/chat-history/${encodeURIComponent(currentSessionId)}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+            } else {
+                const res = await fetch(`${API_BASE}/chat-history`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (res.ok) {
+                    const saved = await res.json();
+                    const oldId = sessionToSync.id;
+                    sessionToSync.id = saved.id;
+                    sessionToSync.backendSynced = true;
+                    sessionToSync.updatedAt = saved.updated_at || sessionToSync.updatedAt;
+                    currentSessionId = saved.id;
+                    chatHistory.forEach(s => {
+                        if (s.id === oldId) s.id = saved.id;
+                    });
+                    localStorage.setItem('cieverse_chat_history', JSON.stringify(chatHistory));
+                    renderHistorySidebar();
+                }
+            }
+        } catch (err) {
+            console.log('Sync err:', err);
+        }
     }
 
     function renderHistorySidebar() {

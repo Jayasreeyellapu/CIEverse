@@ -1,6 +1,7 @@
 import os
 import json
 import datetime
+import re
 from typing import Any, Optional
 from dotenv import load_dotenv
 
@@ -196,8 +197,66 @@ def _answer_question(raw_question: str, db: Session):
     if not question:
         raise HTTPException(status_code=400, detail="Question is required")
 
-    answer = _rag_answer(question)
+    normalized_question = question.lower()
+    mentor_listing = "mentor" in normalized_question and any(
+        phrase in normalized_question
+        for phrase in ("who", "list", "names", "name", "which", "mentors")
+    )
+    application_intent = any(
+        phrase in normalized_question
+        for phrase in ("apply", "application", "how to join", "how can i join", "get into incubation")
+    )
+    answer = "" if mentor_listing or application_intent else _rag_answer(question)
     recommendations = get_db_recommendations(question, db)
+
+    if mentor_listing:
+        mentors = db.query(Mentor).order_by(Mentor.name).all()
+        if mentors:
+            answer = "CIE's mentor directory lists:\n" + "\n".join(
+                f"- **{mentor.name}** — {mentor.designation}"
+                for mentor in mentors
+            )
+            recommendations["mentors"] = [
+                {
+                    "id": mentor.id,
+                    "name": mentor.name,
+                    "designation": mentor.designation,
+                    "expertise": mentor.expertise,
+                }
+                for mentor in mentors[:3]
+            ]
+
+    if application_intent:
+        programs = db.query(Program).filter(Program.application.isnot(None)).all()
+        program_terms = []
+        if any(term in normalized_question for term in ("health", "medical", "medtech", "ojas")):
+            program_terms.extend(["health", "medical", "medtech", "ojas"])
+        if any(term in normalized_question for term in ("deep tech", "deeptech", "robot", "avishkar")):
+            program_terms.extend(["deep tech", "deeptech", "robot", "avishkar"])
+        if any(term in normalized_question for term in ("social", "impact", "aic", "women")):
+            program_terms.extend(["social", "impact", "aic", "women"])
+        if any(term in normalized_question for term in ("mobility", "vehicle", "mediatech", "media")):
+            program_terms.extend(["mobility", "vehicle", "mediatech", "media"])
+
+        matched_programs = [
+            program for program in programs
+            if any(
+                term in f"{program.name} {program.description} {program.eligibility}".lower()
+                for term in program_terms
+            )
+        ]
+        if not matched_programs:
+            matched_programs = [
+                program for program in programs if program.is_featured
+            ]
+        if matched_programs:
+            answer = "Choose the CIE program that best fits your startup and apply through its official page:\n" + "\n".join(
+                f"- **{program.name}** — {program.application}"
+                for program in matched_programs[:4]
+            )
+            answer += "\n\nReview each program's eligibility criteria before applying."
+    if not answer:
+        answer = _rag_answer(question)
     
     return {
         "answer": answer,
@@ -216,17 +275,49 @@ def _rag_answer(question: str) -> str:
         print(f"Ollama RAG failed: {e}. Falling back to similarity search.")
         try:
             db_store = get_vector_store()
-            docs = db_store.similarity_search(question, k=2)
-            if not docs:
-                return "I couldn't find this information in the CIE knowledge base."
-
-            response_text = docs[0].page_content
-            if "Question:" in response_text and "Answer:" in response_text:
-                response_text = response_text.split("Answer:", 1)[1].strip()
-            return response_text
+            results = db_store.similarity_search_with_score(question, k=3)
+            for document, score in results:
+                if score > 0.65:
+                    continue
+                answer = _exact_faq_answer(question, document.page_content)
+                if answer:
+                    return answer
         except Exception as inner_e:
             print(f"Fallback FAISS retrieval failed: {inner_e}")
-            return "I couldn't retrieve information because the local database search failed. Please make sure the FAISS vector database is loaded."
+            return (
+                "I couldn't search the local CIE knowledge base. Check that the "
+                "FAISS vector index is present and review the backend logs."
+            )
+        model_name = os.getenv("OLLAMA_MODEL", "qwen2.5:latest")
+        return (
+            f"I couldn't generate a reliable answer because the local Ollama model "
+            f"'{model_name}' is unavailable. Start Ollama and install that model, or "
+            "set OLLAMA_MODEL to a model already installed on your system."
+        )
+
+
+def _exact_faq_answer(question: str, content: str) -> str | None:
+    if "Question:" not in content or "Answer:" not in content:
+        return None
+
+    faq_question, answer = content.split("Answer:", 1)
+    faq_question = faq_question.split("Question:", 1)[1]
+    stop_words = {
+        "what", "who", "where", "when", "why", "how", "does", "is", "are",
+        "the", "a", "an", "at", "in", "of", "for", "to", "and", "can", "do",
+        "did", "tell", "me", "about",
+    }
+    query_terms = {
+        term for term in re.findall(r"[a-z0-9]+", question.lower())
+        if len(term) > 2 and term not in stop_words
+    }
+    faq_terms = {
+        term for term in re.findall(r"[a-z0-9]+", faq_question.lower())
+        if len(term) > 2 and term not in stop_words
+    }
+    if not query_terms or len(query_terms & faq_terms) / len(query_terms) < 0.6:
+        return None
+    return answer.strip()
 
 def get_db_recommendations(question: str, db: Session) -> dict:
     text = question.lower()
@@ -355,6 +446,8 @@ def get_db_recommendations(question: str, db: Session) -> dict:
             m_text = f"{m.name} {m.designation} {m.expertise}".lower()
             if any(w in m_text for w in query_words) or any(t in m_text for t in matched_tags):
                 mentors.append(m)
+        if not mentors and any(term in text for term in ("who", "list", "names", "mentor")):
+            mentors = sorted(mentors_all, key=lambda mentor: mentor.name)
         mentors_list = mentors[:2]
     
     return {
