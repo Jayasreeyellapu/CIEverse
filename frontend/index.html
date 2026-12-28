@@ -151,7 +151,7 @@
                         </button>
                     </div>
 
-                    <div class="recording-indicator" id="recording-indicator">
+                    <div class="recording-indicator" id="recording-indicator" role="status" aria-live="polite">
                         <div class="voice-wave">
                             <span></span>
                             <span></span>
@@ -159,8 +159,9 @@
                             <span></span>
                             <span></span>
                         </div>
-                        <span class="recording-text">Listening... Speak now</span>
-                        <button class="stop-recording-btn" id="stop-recording-btn">Cancel</button>
+                        <span class="recording-text" id="recording-text">Listening... Speak your full question.</span>
+                        <button class="stop-recording-btn" id="stop-recording-btn">Use transcript</button>
+                        <button class="stop-recording-btn" id="cancel-recording-btn">Cancel</button>
                     </div>
                 </footer>
             </div>

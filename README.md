@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # CIEverse Chatbot Project
 
 CIEverse is a premium AI chatbot designed for exploring incubation programs, startup activities, mentors, and events at the **Centre for Innovation & Entrepreneurship (CIE) at IIIT Hyderabad**. It features a modern, responsive HTML/JS/CSS frontend and a FastAPI backend powered by LangChain, HuggingFace embeddings (`all-MiniLM-L6-v2`), a local FAISS vector database, and local LLM processing via Ollama.
@@ -85,7 +84,7 @@ A comprehensive audit was performed using automated testing scripts, manual insp
 
 1. **Scope Limit**: The bot is designed to answer questions related to **CIE IIIT Hyderabad** and campus navigation.
 2. **Healthcare-Only Behavior**: **NO healthcare-only restrictions are present** in this project. Although there is a dataset about the `OJAS Medtech Incubator`, there are no guardrails or prompts restricting answers exclusively to health/medical topics.
-3. **No Dynamic Chunking**: The current chunking module (`chunker.py`) is a stub. It returns documents without splitting them. Because JSON documents like `mentors.json` (3.6MB) and `infrastructure.json` (1.6MB) are extremely large, they are loaded into FAISS as a single embedding, destroying the retrieval resolution.
+3. **Vector Index Refresh**: The chunker splits documents when the FAISS index is built. Rebuild the index after changing knowledge-base data so the index includes the latest chunks.
 4. **Local Performance Dependancy**: The bot's response time depends entirely on your system's hardware since it runs Ollama locally. Initial queries may experience a cold-start delay of 10–15 seconds.
 
 ---
@@ -96,8 +95,4 @@ A comprehensive audit was performed using automated testing scripts, manual insp
 2. **Unused Frontend Code**: The file `frontend/script.js` is an outdated, duplicate copy of the client logic. It is completely unused and has differences in localStorage keys and endpoint calls compared to `app.js`.
 3. **Session Duplication Bug**: Every user query sent from the frontend triggers a `POST /chat-history` endpoint call, which creates a new session in-memory on the backend. The frontend never updates its session ID using the backend response, nor does it use `PUT /chat-history/{session_id}`. This leads to orphaned and duplicate sessions on the backend.
 4. **Local Memory Only**: Chat sessions are stored in an in-memory dictionary on the backend. Restaring the FastAPI process clears all synced backend chat histories (though the frontend retains local copies in `localStorage`).
-5. **Voice Assistant Repetition Bug**: The speech recognition handler originally lacked a check for `isFinal`, causing the browser to send multiple intermediate transcripts as separate chat queries. Additionally, starting speech recognition did not cancel the ongoing Text-to-Speech synthesis, causing the microphone to hear the bot's own voice and enter a loop. *(Now fixed in `app.js` by checking `isFinal` on onresult, stopping recognition immediately upon final result, and calling `window.speechSynthesis.cancel()` on toggle)*.
-=======
-# CIEverse
-AI Chatbot for IIIT Hyderabad CIE
->>>>>>> 940d6154d42369c6b3f9d993895a2993ce8435a1
+5. **Voice Input**: Voice capture now accumulates interim and final speech results until stopped, allowing the user to review and send a full question rather than submitting each recognized phrase. It defaults to English (India); browser microphone permission and speech-recognition support are required.
