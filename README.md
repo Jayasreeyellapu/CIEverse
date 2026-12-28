@@ -28,8 +28,8 @@ Navigate to the `backend/` directory:
 # Navigate to backend
 cd backend
 
-# Create virtual environment if missing
-cd backend
+# Create virtual environment
+python -m venv venv
 
 # Activate virtual environment
 # On Windows (PowerShell):
